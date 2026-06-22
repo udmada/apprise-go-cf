@@ -6,7 +6,9 @@
   "observability": { "enabled": true },
   // Builds src/apprise.wasm + src/wasm_exec.js before deploy (bootstraps Go in
   // Cloudflare's build runner for the Deploy-to-Cloudflare button).
-  "build": { "command": "bash scripts/build-wasm.sh" },
+  // watch_dir = the Go source only: the build writes src/*.wasm + src/wasm_exec.js,
+  // so watching src/ would make `wrangler dev` rebuild in a loop.
+  "build": { "command": "bash scripts/build-wasm.sh", "watch_dir": "shim" },
   // apprise.wasm is imported as a CompiledWasm module by src/index.js.
   "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }],
   // workers.dev URL is enabled so the service can be reached/tested directly;
