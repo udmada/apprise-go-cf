@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "apprise-go-cf",
-  "main": "src/index.js",
+  "main": "src/index.ts",
   "compatibility_date": "2026-06-01",
   "observability": { "enabled": true },
   // Builds src/apprise.wasm + src/wasm_exec.js before deploy (bootstraps Go in
@@ -9,7 +9,7 @@
   // watch_dir = the Go source only: the build writes src/*.wasm + src/wasm_exec.js,
   // so watching src/ would make `wrangler dev` rebuild in a loop.
   "build": { "command": "bash scripts/build-wasm.sh", "watch_dir": "shim" },
-  // apprise.wasm is imported as a CompiledWasm module by src/index.js.
+  // apprise.wasm is imported as a CompiledWasm module by src/index.ts.
   "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }],
   // workers.dev URL is enabled so the service can be reached/tested directly;
   // for production give it no route and reach it via a private service binding.

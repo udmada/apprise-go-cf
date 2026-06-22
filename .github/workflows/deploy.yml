@@ -30,6 +30,9 @@ jobs:
       - name: Build wasm (GOOS=js GOARCH=wasm)
         run: npm run build:wasm
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Smoke test (round-trip a real send through fetch)
         run: npm run test:node
 

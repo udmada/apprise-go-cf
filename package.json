@@ -6,11 +6,14 @@
   "description": "Cloudflare Worker wrapping apprise-go (Go->WASM) as a private sidecar /notify API",
   "scripts": {
     "build:wasm": "bash scripts/build-wasm.sh",
+    "typecheck": "tsc --noEmit",
     "test:node": "bash -c 'exec -a workerd node test/node-smoke.mjs'",
-    "dev": "wrangler dev --local",
+    "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "@cloudflare/workers-types": "^4.20260621.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.103.0"
   }
 }
