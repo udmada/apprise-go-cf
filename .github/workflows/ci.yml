@@ -1,8 +1,7 @@
 name: ci
 
+# PRs run the gate; pushes to main build+test+deploy via deploy.yml.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
