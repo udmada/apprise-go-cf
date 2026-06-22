@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "apprise-go-cf",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "observability": { "enabled": true },
+  // apprise.wasm is imported as a CompiledWasm module by src/index.js.
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }]
+  // NOTIFY_SECRET is set as a secret, not here:  wrangler secret put NOTIFY_SECRET
+  // Consumers reach this Worker privately via a service binding (no public route).
+}

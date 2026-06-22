@@ -1,0 +1,16 @@
+{
+  "name": "apprise-go-cf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker wrapping apprise-go (Go->WASM) as a private sidecar /notify API",
+  "scripts": {
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "test:node": "bash -c 'exec -a workerd node test/node-smoke.mjs'",
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
