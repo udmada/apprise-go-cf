@@ -4,8 +4,14 @@
   "main": "src/index.js",
   "compatibility_date": "2026-06-01",
   "observability": { "enabled": true },
+  // Builds src/apprise.wasm + src/wasm_exec.js before deploy (bootstraps Go in
+  // Cloudflare's build runner for the Deploy-to-Cloudflare button).
+  "build": { "command": "bash scripts/build-wasm.sh" },
   // apprise.wasm is imported as a CompiledWasm module by src/index.js.
-  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }]
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }],
+  // workers.dev URL is enabled so the service can be reached/tested directly;
+  // for production give it no route and reach it via a private service binding.
+  "workers_dev": true
   // NOTIFY_SECRET is set as a secret, not here:  wrangler secret put NOTIFY_SECRET
   // Consumers reach this Worker privately via a service binding (no public route).
 }

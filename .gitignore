@@ -9,3 +9,6 @@ node_modules/
 /src/apprise.wasm
 /src/wasm_exec.js
 /shim/shim
+
+# Bootstrapped Go toolchain (build runner / `go` not on PATH)
+/.gosdk/

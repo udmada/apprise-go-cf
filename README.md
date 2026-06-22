@@ -1,5 +1,7 @@
 # apprise-go-cf
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Fermium/apprise-go-cf)
+
 A tiny **Cloudflare Worker** that exposes [apprise-go](https://github.com/unraid/apprise-go)
 — compiled to `GOOS=js GOARCH=wasm` — as an [apprise-api](https://github.com/caronc/apprise-api)-shaped
 notification sidecar. Telegram, Slack, Discord, Teams, ntfy and ~170 other
@@ -68,6 +70,17 @@ Separately, the shim resets `http.DefaultTransport` to a zero-value
 (sandbox-dead) socket transport instead of `fetch`. See [`shim/main.go`](shim/main.go).
 
 ## Deploy
+
+The **Deploy to Cloudflare** button up top clones the repo and deploys it.
+Cloudflare's build runner has no Go toolchain, so the wrangler `build.command`
+(`scripts/build-wasm.sh`) bootstraps a pinned Go to compile the wasm. After the
+first deploy, set the secret so `/notify` is guarded:
+
+```bash
+wrangler secret put NOTIFY_SECRET   # then redeploys are automatic
+```
+
+Or from a clone:
 
 ```bash
 wrangler secret put NOTIFY_SECRET
