@@ -37,7 +37,9 @@ run = "pnpm exec oxfmt --check"
 [tasks.test]
 description = "Smoke test: boot the wasm and round-trip a real send through fetch"
 depends = ["build:wasm"]
-run = "node --test test/" # Node strips the types itself; no tsc or tsx
+# --test-force-exit: the Go runtime never exits and leaves timers pending
+# (apprise-go's per-send deadline), which would hold the run open ~60s.
+run = "node --test --test-force-exit test/" # Node strips the types itself; no tsc or tsx
 
 [tasks.dev]
 description = "Start wrangler dev"
