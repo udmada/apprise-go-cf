@@ -2,18 +2,25 @@
   "name": "apprise-go-cf",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "Cloudflare Worker wrapping apprise-go (Go->WASM) as a private sidecar /notify API",
+  "type": "module",
   "scripts": {
-    "build:wasm": "bash scripts/build-wasm.sh",
-    "typecheck": "tsc --noEmit",
-    "test:node": "bash -c 'exec -a workerd node test/node-smoke.mjs'",
+    "build:wasm": "sh scripts/build-wasm.sh",
+    "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --type-aware",
+    "test:node": "bash -c 'exec -a workerd node test/node-smoke.mjs'",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260621.1",
-    "typescript": "^6.0.3",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2",
     "wrangler": "^4.103.0"
-  }
+  },
+  "packageManager": "pnpm@12.30.1"
 }

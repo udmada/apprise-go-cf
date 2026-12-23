@@ -1,0 +1,22 @@
+import "@com.github.actions/AbstractTypedStep.pkl"
+import "@com.github.actions/catalog.pkl"
+import "@com.github.actions/Step.pkl"
+
+import "actions/MiseAction.pkl"
+
+steps: Listing<*Step | AbstractTypedStep> = new Listing {
+  (catalog.`actions/checkout@v6`) {
+    with {
+      `fetch-depth` = 1
+    }
+  }
+  (MiseAction) {
+    with {
+      experimental = true
+    }
+  }
+  (Step) {
+    name = "Install dependencies"
+    run = "pnpm install --frozen-lockfile"
+  }
+}

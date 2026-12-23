@@ -1,0 +1,52 @@
+[tools]
+go = "1.27.5" # keep in step with go.mod and GO_VERSION in scripts/build-wasm.sh
+hk = "latest"
+node = "lts"
+pkl = "latest"
+pnpm = "latest"
+
+[tasks.install]
+description = "Install dependencies (frozen)"
+run = "pnpm install --frozen-lockfile"
+
+[tasks."build:wasm"]
+description = "Build src/apprise.wasm + src/wasm_exec.js (GOOS=js GOARCH=wasm)"
+run = "sh scripts/build-wasm.sh"
+
+[tasks.typecheck]
+description = "Type-check with tsc (TypeScript 7)"
+depends = ["build:wasm"] # src/index.ts imports the generated wasm_exec.js
+run = "pnpm exec tsc --noEmit"
+
+[tasks.lint]
+description = "Lint with oxlint (type-aware)"
+run = "pnpm exec oxlint --type-aware"
+
+[tasks."lint:fix"]
+description = "Lint and apply fixes"
+run = "pnpm exec oxlint --type-aware --fix --fix-suggestions"
+
+[tasks.fmt]
+description = "Format with oxfmt"
+run = "pnpm exec oxfmt"
+
+[tasks."fmt:check"]
+description = "Check formatting (CI)"
+run = "pnpm exec oxfmt --check"
+
+[tasks.test]
+description = "Smoke test: boot the wasm and round-trip a real send through fetch"
+depends = ["build:wasm"]
+run = "bash -c 'exec -a workerd node test/node-smoke.mjs'"
+
+[tasks.dev]
+description = "Start wrangler dev"
+run = "pnpm exec wrangler dev"
+
+[tasks.deploy]
+description = "Deploy to Cloudflare Workers"
+run = "pnpm exec wrangler deploy"
+
+[tasks."pkl:gen"]
+description = "Generate GitHub Actions YAML + dependabot.yml from pkl sources"
+run = "pkl eval -m .github/ --project-dir .github/pkl .github/pkl/index.pkl"

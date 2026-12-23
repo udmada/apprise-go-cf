@@ -1,0 +1,44 @@
+amends "@com.github.actions/Workflow.pkl"
+import "@com.github.actions/Step.pkl"
+
+import "common.pkl"
+
+name = "Deploy to Cloudflare"
+
+// Requires repo secrets CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID.
+on {
+  push {
+    branches { "main" }
+  }
+  workflow_dispatch {}
+}
+
+concurrency {
+  group = "deploy-${{ github.ref }}"
+  `cancel-in-progress` = true
+}
+
+env {
+  ["CLOUDFLARE_API_TOKEN"] = "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+  ["CLOUDFLARE_ACCOUNT_ID"] = "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+}
+
+jobs {
+  ["deploy"] {
+    `runs-on` = "ubuntu-latest"
+    steps = (common.steps) {
+      (Step) {
+        name = "Type check (builds the wasm first)"
+        run = "mise run typecheck"
+      }
+      (Step) {
+        name = "Smoke test (round-trip a real send through fetch)"
+        run = "mise run test"
+      }
+      (Step) {
+        name = "Deploy to Cloudflare"
+        run = "mise run deploy"
+      }
+    }
+  }
+}

@@ -12,3 +12,6 @@ node_modules/
 
 # Bootstrapped Go toolchain (build runner / `go` not on PATH)
 /.gosdk/
+
+# pkl language server cache
+.pkl-lsp/

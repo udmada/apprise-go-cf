@@ -1,0 +1,46 @@
+name = "apprise-go-cf"
+main = "src/index.ts"
+compatibility_date = "2026-12-22"
+
+# workers.dev URL stays enabled alongside the custom domain so the service can be
+# reached/tested directly.
+workers_dev = true
+
+# NOTIFY_SECRET is set as a secret, not here:  wrangler secret put NOTIFY_SECRET
+# The custom domain makes /notify public, so set it before relying on the route.
+
+[[routes]]
+pattern = "notifications.udp.nz"
+custom_domain = true
+
+# Smart Placement: run the Worker near the backends it calls most, since every
+# /notify fans out to third-party notification APIs.
+[placement]
+mode = "smart"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+
+[observability.issues]
+enabled = true
+
+# Builds src/apprise.wasm + src/wasm_exec.js before deploy (bootstraps Go in
+# Cloudflare's build runner for the Deploy-to-Cloudflare button).
+# watch_dir = the Go source only: the build writes src/*.wasm + src/wasm_exec.js,
+# so watching src/ would make `wrangler dev` rebuild in a loop.
+[build]
+command = "sh scripts/build-wasm.sh"
+watch_dir = "shim"
+
+# apprise.wasm is imported as a CompiledWasm module by src/index.ts.
+[[rules]]
+type = "CompiledWasm"
+globs = ["**/*.wasm"]
+fallthrough = true

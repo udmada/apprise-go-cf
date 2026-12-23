@@ -8,6 +8,7 @@ import http from "node:http";
 const here = (p) => new URL(p, import.meta.url);
 
 // 1. Load Go's glue (classic script that assigns globalThis.Go).
+// oxlint-disable-next-line no-eval -- wasm_exec.js is a classic script that must run in global scope
 (0, eval)(readFileSync(here("../src/wasm_exec.js"), "utf8"));
 
 // Go's js/wasm net/http intentionally DISABLES its fetch() path under Node (it
@@ -17,7 +18,9 @@ const here = (p) => new URL(p, import.meta.url);
 // `exec -a workerd node ...` so process.argv0 is "workerd", making Go take the
 // same fetch RoundTrip workerd will. Bail loudly if that wrapper was forgotten.
 if (String(globalThis.process?.argv0 ?? "").startsWith("node")) {
-  console.error("FAIL: run via `exec -a workerd node test/node-smoke.mjs` (Go disables fetch under Node)");
+  console.error(
+    "FAIL: run via `exec -a workerd node test/node-smoke.mjs` (Go disables fetch under Node)",
+  );
   process.exit(2);
 }
 
@@ -50,7 +53,10 @@ await ready;
 const schemas = globalThis.appriseSchemas();
 const wanted = ["tgram", "slack", "discord", "msteams", "json", "ntfy"];
 console.log("supported schema count:", schemas.length);
-console.log("business suspects present:", Object.fromEntries(wanted.map((w) => [w, schemas.includes(w)])));
+console.log(
+  "business suspects present:",
+  Object.fromEntries(wanted.map((w) => [w, schemas.includes(w)])),
+);
 
 // 5. Fire a real notification at our local listener and assert it lands.
 const target = `json://127.0.0.1:${globalThis.__port}/hook`;

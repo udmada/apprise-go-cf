@@ -1,0 +1,34 @@
+amends "package://github.com/jdx/hk/releases/download/v1.43.0/hk@1.43.0#/Config.pkl"
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["oxfmt"] {
+        check = "mise run fmt:check"
+        fix = "pnpm exec oxfmt"
+      }
+      ["oxlint"] {
+        glob = List("**/*.ts", "**/*.js", "**/*.mjs")
+        check = "mise run lint"
+        fix = "pnpm exec oxlint --type-aware --fix --fix-suggestions"
+      }
+      ["typecheck"] {
+        glob = List("**/*.ts")
+        check = "mise run typecheck"
+      }
+      ["pkl-gen"] {
+        glob = ".github/pkl/**/*.*"
+        fix = "mise run pkl:gen && mise run fmt && git add .github/"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["test"] {
+        check = "mise run test"
+      }
+    }
+  }
+}
