@@ -25,20 +25,7 @@
     "typescript/only-throw-error": "warn",
     "typescript/prefer-promise-reject-errors": "warn",
     "typescript/strict-boolean-expressions": "error",
-    "no-underscore-dangle": ["warn", { "allow": ["__appriseReady", "__port"] }],
+    "no-underscore-dangle": ["warn", { "allow": ["__appriseReady"] }],
     "typescript/use-unknown-in-catch-callback-variable": "warn"
-  },
-  "overrides": [
-    {
-      "files": ["test/**"],
-      "rules": {
-        "typescript/explicit-function-return-type": "off",
-        "typescript/no-unsafe-argument": "off",
-        "typescript/no-unsafe-assignment": "off",
-        "typescript/no-unsafe-call": "off",
-        "typescript/no-unsafe-member-access": "off",
-        "typescript/no-unsafe-return": "off"
-      }
-    }
-  ]
+  }
 }

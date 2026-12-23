@@ -57,7 +57,7 @@ Two things have to hold for that, and both are worth knowing if you work on the 
 
 Go's `js/wasm` `net/http` only uses `fetch` when the transport has no custom dialer. The stock `http.DefaultTransport` sets a `DialContext`, which sends the request down the socket path instead, and that path is dead in the sandbox. The shim resets the transport to a bare `&http.Transport{}`.
 
-Go also turns its `fetch` path off when it thinks it runs under Node, which it decides by reading `process.argv0`. workerd has no `process`, so production works, but the Node smoke test runs as `exec -a workerd node ...` to take the same path the Worker does.
+Go also turns its `fetch` path off when it thinks it runs under Node, which it decides by reading `process.argv0`. workerd has no `process`, so production works. The smoke test (`test/node-smoke.test.ts`, run by Node's built-in test runner) hands Go a stand-in `process` with `argv0` set to `workerd` while the wasm boots, so it takes the same path the Worker does.
 
 ## Develop
 

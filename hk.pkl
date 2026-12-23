@@ -10,7 +10,7 @@ hooks {
         fix = "pnpm exec oxfmt"
       }
       ["oxlint"] {
-        glob = List("**/*.ts", "**/*.js", "**/*.mjs")
+        glob = List("**/*.ts", "**/*.js")
         check = "mise run lint"
         fix = "pnpm exec oxlint --type-aware --fix --fix-suggestions"
       }

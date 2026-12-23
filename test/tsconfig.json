@@ -1,0 +1,22 @@
+{
+  // Separate from the root tsconfig: the worker is typed against
+  // @cloudflare/workers-types, this test against @types/node, and the two
+  // declare conflicting globals (fetch, Response, ...).
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    // "dom" only for the WebAssembly namespace, which TS declares nowhere else.
+    "lib": ["esnext", "dom"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    // Node runs these files by stripping types, so only erasable syntax is allowed.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["**/*.ts", "../src/global.d.ts"]
+}
