@@ -16,10 +16,16 @@ import (
 // On GOOS=js the stock http.DefaultTransport carries a DialContext, which forces
 // net/http down its socket transport — unavailable in the wasm sandbox. A
 // zero-value Transport has no Dial* fields, so net/http takes the WHATWG fetch()
-// path and egress rides the host runtime's fetch (Worker / Node). apprise-go
-// builds no custom transports of its own, so this rewires every notifier at once.
+// path and egress rides the host runtime's fetch (Worker / Node).
+//
+// Since v0.3.x apprise-go clones http.DefaultTransport and sets its own
+// DialContext to enforce the cto/rto timeouts, which would put every send back
+// on the dead socket path. It skips that and uses http.DefaultClient as-is when
+// DefaultClient.Transport is set (its documented injection point; the
+// per-notification deadline still applies), so set both.
 func init() {
 	http.DefaultTransport = &http.Transport{}
+	http.DefaultClient.Transport = &http.Transport{}
 }
 
 // notify(urls: string[], title: string, body: string) -> Promise<void>

@@ -83,7 +83,7 @@ before(bootWasm);
 
 void test("supports the expected URL schemas", () => {
   const schemas = appriseSchemas();
-  for (const wanted of ["tgram", "slack", "discord", "msteams", "json", "ntfy"]) {
+  for (const wanted of ["tgram", "slack", "discord", "workflows", "json", "ntfy", "pover"]) {
     assert.ok(schemas.includes(wanted), `missing schema ${wanted}`);
   }
 });

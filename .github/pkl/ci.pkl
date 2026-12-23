@@ -5,10 +5,15 @@ import "common.pkl"
 
 name = "CI"
 
-// PRs run the gate; pushes to main build, test and deploy via deploy.yml.
+// Pushes to main run this via deploy.yml (workflow_call), which deploys only
+// after it passes; main is ignored here so it does not run twice.
 on {
+  push {
+    `branches-ignore` { "main" }
+  }
   pull_request {}
   workflow_dispatch {}
+  workflow_call {}
 }
 
 jobs {

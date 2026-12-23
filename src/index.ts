@@ -3,19 +3,27 @@
 //
 // Contract:
 //   POST /notify   { "urls": ["tgram://…", "slack://…"], "title": "…", "body": "…" }
-//                  -> 200 { ok:true, count } | 4xx/502 { ok:false, error }
-//                  guarded by the x-notify-secret header when NOTIFY_SECRET is set.
+//                  -> 200 { ok:true, count } | 4xx { ok:false, error }
+//                  | 424 { ok:false, error, details: [["ERROR", time, msg]] } when the send fails
+//   GET  /status   -> { ok:true, stateless_enabled:true }   connection/login check
 //   GET  /schemas  -> { schemas: [...] }   the URL schemas this build supports
 //   GET  /health   -> { ok:true }          no boot, no auth
+//
+// /notify and /status are guarded when NOTIFY_SECRET is set (see src/auth.ts):
+// send it as x-notify-secret, or as the password of Basic auth. The /status,
+// Basic auth and 424 shapes follow apprise-api, so its clients (e.g. Immich's
+// Apprise notifications) can point straight at this Worker.
 //
 // The Go runtime stays resident: we instantiate the wasm once per isolate and
 // leave main() blocked on select{}, so its goroutines and scheduler survive
 // across requests. Notification HTTP egress rides the Worker's own fetch().
 import wasmModule from "./apprise.wasm";
 import "./wasm_exec.js"; // defines globalThis.Go (see src/global.d.ts)
+import { isAuthorized } from "./auth.ts";
+import { redactUrls } from "./redact.ts";
 
 export interface Env {
-  /** When set, /notify requires a matching x-notify-secret header. */
+  /** When set, /notify and /status require it (x-notify-secret or Basic auth password). */
   NOTIFY_SECRET?: string;
 }
 
@@ -46,6 +54,15 @@ const json = (obj: unknown, status = 200): Response =>
     headers: { "content-type": "application/json" },
   });
 
+const unauthorized = (): Response =>
+  new Response(JSON.stringify({ ok: false, error: "unauthorized" }), {
+    status: 401,
+    headers: {
+      "content-type": "application/json",
+      "www-authenticate": 'Basic realm="apprise-go-cf", charset="UTF-8"',
+    },
+  });
+
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
@@ -54,20 +71,20 @@ export default {
       return json({ ok: true, service: "apprise-go-cf" });
     }
 
+    // apprise-api's status check. Immich calls it on "Test connection" and on save,
+    // so it checks the secret too: a wrong password fails there, not on first send.
+    if (request.method === "GET" && url.pathname === "/status") {
+      if (!isAuthorized(request.headers, env.NOTIFY_SECRET)) return unauthorized();
+      return json({ ok: true, stateless_enabled: true });
+    }
+
     if (request.method === "GET" && url.pathname === "/schemas") {
       await boot();
       return json({ schemas: appriseSchemas() });
     }
 
     if (request.method === "POST" && url.pathname === "/notify") {
-      const secret = env.NOTIFY_SECRET;
-      if (
-        secret !== undefined &&
-        secret !== "" &&
-        request.headers.get("x-notify-secret") !== secret
-      ) {
-        return json({ ok: false, error: "unauthorized" }, 401);
-      }
+      if (!isAuthorized(request.headers, env.NOTIFY_SECRET)) return unauthorized();
 
       let payload: NotifyPayload;
       try {
@@ -99,7 +116,14 @@ export default {
 
         return json({ ok: true, count: urls.length });
       } catch (e) {
-        return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 502);
+        // 424 + details is apprise-api's "some services failed" shape; Immich
+        // surfaces the ERROR lines from details to the admin.
+        // Redacted: apprise-go echoes the target URL, credentials and all.
+        const error = redactUrls(e instanceof Error ? e.message : String(e), urls);
+        return json(
+          { ok: false, error, details: [["ERROR", new Date().toISOString(), error]] },
+          424,
+        );
       }
     }
 

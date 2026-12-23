@@ -2,7 +2,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Fermium/apprise-go-cf)
 
-A Cloudflare Worker that runs [apprise-go](https://github.com/unraid/apprise-go), the Go port of Apprise, compiled to WASM. Send a notification to any of 170+ services (Telegram, Slack, Discord, Teams, ntfy, and more) with one `POST /notify`. There's no Python runtime and no separate host to keep running.
+A Cloudflare Worker that runs [apprise-go](https://github.com/unraid/apprise-go), the Go port of Apprise, compiled to WASM. Send a notification to any of 170+ services (Telegram, Slack, Discord, Pushover, ntfy, Teams via Power Automate `workflows://`, and more) with one `POST /notify`. There's no Python runtime and no separate host to keep running.
 
 Apprise reaches almost any notification service you'd want, but it's a Python library, so shipping it usually means running the `apprise-api` container somewhere. A Workers deployment has nowhere to put that container. apprise-go is a pure-Go port, and Go's `js/wasm` target routes `net/http` through the host `fetch`, so the whole thing runs as an ordinary Worker and sends straight from the edge.
 
@@ -23,13 +23,26 @@ curl -X POST https://your-worker.workers.dev/notify \
 
 `urls` is an array of [Apprise URLs](https://github.com/caronc/apprise/wiki), one per channel. `title` and `body` are optional. You get back `{"ok":true,"count":2}`.
 
-That covers most of the surface. Three routes total:
+That covers most of the surface. Four routes total:
 
-|                |                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `POST /notify` | send `{urls, title, body}`; requires `x-notify-secret` when `NOTIFY_SECRET` is set |
-| `GET /schemas` | the URL schemes this build supports (`tgram`, `slack`, `discord`, ...)             |
-| `GET /health`  | liveness, no auth                                                                  |
+| Route          | What it does                                                                |
+| -------------- | --------------------------------------------------------------------------- |
+| `POST /notify` | send `{urls, title, body}`; guarded when `NOTIFY_SECRET` is set             |
+| `GET /status`  | connection and login check, `{"ok":true,"stateless_enabled":true}`; guarded |
+| `GET /schemas` | the URL schemes this build supports (`tgram`, `slack`, `discord`, ...)      |
+| `GET /health`  | liveness, no auth                                                           |
+
+Send the secret as the `x-notify-secret` header, or as the password of HTTP Basic auth (the username is ignored). If a send fails you get a `424` with the error in `details`, the way apprise-api reports it. Apprise URLs carry credentials, so any URL from the request is cut down to its scheme (`pover://***`) in error messages.
+
+## Immich
+
+Immich's Apprise notifications talk to the apprise-api protocol, and this Worker covers the parts Immich uses for stateless sends: `GET /status`, Basic auth and `POST /notify`. In Immich, under Administration, Settings, Notification settings, Apprise:
+
+- **URL**: the Worker's address, e.g. `https://notifications.example.com`
+- **Password**: your `NOTIFY_SECRET` (leave the username empty, or put anything)
+- **Config ID**: leave empty. This Worker keeps no stored configurations, so tags don't work.
+
+Each user then adds their own Apprise URLs in their account settings. For [Pushover](https://pushover.net), that's `pover://<user_key>@<app_token>`, optionally with `/<device>` or `/#<group_key>` targets, `?priority=high`, `?sound=<name>`, `?url=...&url_title=...`, or `?priority=emergency&interval=60&expire=3600`. For end-to-end encryption add `?key=<64 hex chars>` (generate one with `openssl rand -hex 32`) and enter the same key in the Pushover phone app (v5.0+); desktop clients can't decrypt it.
 
 ## Deploy
 
